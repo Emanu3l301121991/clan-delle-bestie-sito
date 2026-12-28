@@ -16,12 +16,21 @@
 
 @font-face { font-family: "Lilita One"; src: url(font/lilita.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Nunito"; src: url(font/nunito.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+/* lettere polacche, turche e cirilliche: si scarica solo dove servono */
+@font-face { font-family: "Nunito"; src: url(font/nunito-est.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0100-024F, U+1E00-1EFF, U+0400-045F, U+0490-0491, U+2116; }
+
+/* Lilita One ha solo le lettere dell'Europa occidentale: altrove i titoli usano un carattere che le ha tutte */
+:root:lang(pl), :root:lang(tr), :root:lang(ru) { --titoli: "Nunito", system-ui, sans-serif; --peso: 900; }
+:root:lang(ja), :root:lang(ko), :root:lang(zh) { --titoli: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Malgun Gothic", "Microsoft YaHei", sans-serif; --corpo: var(--titoli); --peso: 900; }
+:root:lang(ko) { word-break: keep-all; }
+:root:lang(ja) { line-break: strict; }
+:root:lang(ja) h1 { word-break: keep-all; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--sabbia); color: var(--testo); font: 600 18px/1.55 var(--corpo); }
 img { max-width: 100%; height: auto; display: block; }
-h1, h2, h3 { font-family: var(--titoli); font-weight: 400; line-height: 1.1; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--titoli); font-weight: var(--peso, 400); line-height: 1.1; margin: 0; text-wrap: balance; }
 p { margin: 0; }
 a { color: inherit; }
 a:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; border-radius: 4px; }
@@ -32,11 +41,21 @@ a:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; border-rad
 
 /* In cima */
 .cima { background: var(--mare); color: #fff; position: relative; overflow: hidden; }
-.cima-griglia { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-block: 56px 96px; }
+.cima-barra { display: flex; justify-content: flex-end; padding-top: 16px; }
+.lingue { position: relative; font-size: 16px; font-weight: 800; }
+.lingue summary { cursor: pointer; list-style: none; padding: 6px 14px; background: var(--crema); color: var(--legno); border: 3px solid var(--legno); border-radius: 12px; }
+.lingue summary::-webkit-details-marker { display: none; }
+.lingue summary::after { content: ""; display: inline-block; margin-left: 8px; border: 5px solid transparent; border-top-color: currentColor; border-bottom-width: 0; vertical-align: middle; }
+.lingue summary:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+.lingue ul { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; margin: 0; padding: 8px; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; min-width: 250px; background: var(--crema); color: var(--legno); border: 3px solid var(--legno); border-radius: 12px; box-shadow: 0 5px 0 rgba(74, 47, 37, .35); }
+.lingue a { display: block; padding: 6px 10px; border-radius: 8px; text-decoration: none; }
+.lingue a:hover { background: var(--sabbia); }
+.lingue a[aria-current] { background: var(--oro); }
+.cima-griglia { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-block: 24px 96px; }
 .cima-testo { display: grid; gap: 16px; justify-items: start; }
 .icona { width: 96px; height: 96px; border-radius: 22px; border: 4px solid var(--legno); image-rendering: pixelated; }
 h1 { font-size: clamp(46px, 8vw, 84px); color: var(--oro); text-shadow: 0 4px 0 var(--legno); letter-spacing: .01em; }
-.motto { font: 400 clamp(22px, 3.4vw, 30px)/1.2 var(--titoli); }
+.motto { font: var(--peso, 400) clamp(22px, 3.4vw, 30px)/1.2 var(--titoli); }
 .intro { max-width: 30em; font-size: 19px; }
 .presto { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 12px 18px; background: var(--crema); color: var(--legno); border: 4px solid var(--legno); border-radius: 16px; font-weight: 800; box-shadow: 0 5px 0 rgba(74, 47, 37, .35); }
 .presto-punto { width: 12px; height: 12px; border-radius: 50%; background: var(--prato); flex: none; }
@@ -53,7 +72,7 @@ h1 { font-size: clamp(46px, 8vw, 84px); color: var(--oro); text-shadow: 0 4px 0 
 .numeri { padding-block: 28px 8px; }
 .numeri-fila { list-style: none; margin-block: 0; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 .numeri-fila li { flex: 1 1 150px; display: flex; align-items: baseline; gap: 8px; padding: 10px 16px; background: var(--crema); border: 3px solid var(--legno); border-radius: 14px; font-weight: 800; line-height: 1.2; }
-.numeri-fila b { font: 400 34px/1 var(--titoli); color: var(--mare-scuro); font-variant-numeric: tabular-nums; }
+.numeri-fila b { font: var(--peso, 400) 34px/1 var(--titoli); color: var(--mare-scuro); font-variant-numeric: tabular-nums; }
 
 /* Le parti del gioco */
 .parti { padding-block: 48px 64px; }
@@ -74,14 +93,17 @@ h3 { font-size: 26px; color: var(--mare-scuro); }
 /* In fondo */
 .fondo { background: var(--legno); color: var(--sabbia); padding-block: 28px; }
 .fondo-fila { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; }
-.fondo-nome { display: flex; align-items: center; gap: 12px; font: 400 22px/1 var(--titoli); color: var(--oro); }
+.fondo-nome { display: flex; align-items: center; gap: 12px; font: var(--peso, 400) 22px/1 var(--titoli); color: var(--oro); }
 .fondo-nome img { border-radius: 8px; image-rendering: pixelated; }
-.fondo nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.fondo-voci { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.fondo-lingue { margin-top: 20px; }
+.fondo-lingue ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; }
+.fondo-lingue a[aria-current] { color: var(--oro); text-decoration: none; }
 .piccolo { margin-top: 16px; font-size: 14px; opacity: .75; }
 
 @media (max-width: 760px) {
   body { font-size: 17px; }
-  .cima-griglia { grid-template-columns: 1fr; padding-block: 36px 84px; gap: 36px; }
+  .cima-griglia { grid-template-columns: 1fr; padding-block: 20px 84px; gap: 36px; }
   .cima-telefoni { width: min(230px, 62%); margin-left: 18%; }
   .fascia-griglia { grid-template-columns: 1fr; gap: 24px; }
   .carta .telefono { width: min(320px, 100%); margin-inline: auto; }
