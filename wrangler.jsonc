@@ -1,0 +1,19 @@
+{
+  // Sito di Clan delle Bestie: solo file statici, nessun codice.
+  // Risponde sotto https://web.roma-or.de/clan-delle-bestie/ e non tocca gli altri percorsi del dominio.
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "clan-delle-bestie",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "web.roma-or.de/clan-delle-bestie", "zone_name": "roma-or.de" },
+    { "pattern": "web.roma-or.de/clan-delle-bestie/*", "zone_name": "roma-or.de" }
+  ],
+  "assets": {
+    "directory": ".",
+    "base_path": "/clan-delle-bestie",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
