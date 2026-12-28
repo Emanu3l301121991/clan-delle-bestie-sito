@@ -7,6 +7,7 @@ Le pagine del sito del gioco. Qui non c'è codice del gioco.
 | Pagina iniziale in italiano | `index.html`, `stile.css`, `img/`, `font/` | https://web.roma-or.de/clan-delle-bestie/ |
 | Pagina iniziale nelle altre lingue | `<lingua>/index.html` | https://web.roma-or.de/clan-delle-bestie/en/ e così via |
 | Informativa sulla privacy, italiano e inglese | `privacy/index.html` | https://web.roma-or.de/clan-delle-bestie/privacy/ |
+| Termini di servizio, italiano e inglese | `terms/index.html` | https://web.roma-or.de/clan-delle-bestie/terms/ |
 | Informativa sulla privacy nelle altre lingue | `<lingua>/privacy/index.html` | https://web.roma-or.de/clan-delle-bestie/en/privacy/ e così via |
 
 Le lingue sono le dodici del gioco: it, en, de, es, fr, pt, pl, tr, ru, ja, ko, zh.
@@ -14,7 +15,7 @@ Le lingue sono le dodici del gioco: it, en, de, es, fr, pt, pl, tr, ru, ja, ko, 
 ## Cambiare i testi
 
 Le pagine non si scrivono a mano. I testi stanno in `strumenti/testi.mjs` (pagina iniziale) e
-`strumenti/privacy.mjs` (privacy). Dopo una modifica:
+`strumenti/privacy.mjs` (privacy) e `strumenti/termini.mjs` (termini di servizio). Dopo una modifica:
 
 ```
 node strumenti/genera.mjs

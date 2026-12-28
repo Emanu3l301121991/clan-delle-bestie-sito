@@ -1,12 +1,13 @@
 // Scrive tutte le pagine del sito a partire dai testi: node strumenti/genera.mjs
 // Pagina iniziale: index.html (italiano) e <lingua>/index.html.
-// Privacy: privacy/index.html (italiano e inglese insieme, è l'indirizzo dato a Google Play)
-// e <lingua>/privacy/index.html.
+// Privacy e termini: privacy/index.html e terms/index.html (italiano e inglese insieme, sono gli
+// indirizzi dati a Google Play), poi <lingua>/privacy/index.html e <lingua>/terms/index.html.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LINGUE, TESTI } from './testi.mjs';
 import { PRIVACY } from './privacy.mjs';
+import { TERMINI } from './termini.mjs';
 
 const RADICE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITO = 'https://web.roma-or.de/clan-delle-bestie/';
@@ -110,6 +111,7 @@ ${t.promesse.map(x => `      <li>${e(x)}</li>`).join('\n')}
     <p class="fondo-nome"><img src="${su}img/icona-192.png" width="36" height="36" alt="">${e(t.nome)}</p>
     <nav class="fondo-voci">
       <a href="${su}${casa(l)}privacy/">${e(t.privacy)}</a>
+      <a href="${su}${casa(l)}terms/">${e(TERMINI[l].voce)}</a>
       <a href="mailto:${EMAIL}">${EMAIL}</a>
     </nav>
   </div>
@@ -126,35 +128,44 @@ ${t.promesse.map(x => `      <li>${e(x)}</li>`).join('\n')}
 
 const STILE_PRIVACY = 'body{font:17px/1.6 system-ui,sans-serif;color:#3a2a26;background:#fff6e0;margin:0}main{max-width:720px;margin:auto;padding:24px 18px 60px}h1{font-size:28px;line-height:1.2}h2{font-size:20px;margin-top:1.6em}hr{border:0;border-top:3px solid #5a3a2a;margin:40px 0}a{color:#1f6a98}.t{background:#f3dfb6;border:3px solid #5a3a2a;border-radius:14px;padding:10px 14px}.l{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:0 0 8px;font-size:15px}.l [aria-current]{font-weight:700;color:inherit;text-decoration:none}.n{font-size:15px;opacity:.8}';
 
-function corpoPrivacy(l) {
-  const p = PRIVACY[l], norme = s => e(s).replace(/\{([PG])\}(.*?)\{\/\}/g, (_, k, x) => `<a href="${NORME[k]}">${x}</a>`);
-  return `<h1>${e(p.titolo)}</h1>
-<p>${e(p.aggiornato)}</p>
-<p class="t"><b>${e(p.titolare)}:</b> ${TITOLARE}. ${e(p.contatto)}: <a href="mailto:${EMAIL}">${EMAIL}</a></p>
-${p.nota ? `<p class="n">${e(p.nota)}</p>\n` : ''}${p.sezioni.map(([h, ...pp]) => `<h2>${e(h)}</h2>\n${pp.map(x => `<p>${norme(x)}</p>`).join('\n')}`).join('\n')}`;
+// i due documenti: cartella, testi e nome della voce in ogni lingua
+const DOC = {
+  privacy: { testi: PRIVACY, voce: l => TESTI[l].privacy },
+  terms: { testi: TERMINI, voce: l => TERMINI[l].voce },
+};
+
+function corpo(l, tipo, su) {
+  const d = DOC[tipo].testi[l], posta = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
+  const ricco = s => e(s).replace(/\{([PG])\}(.*?)\{\/\}/g, (_, k, x) => `<a href="${NORME[k]}">${x}</a>`)
+    .replace(/\{V\}(.*?)\{\/\}/g, (_, x) => `<a href="${su}${casa(l)}privacy/">${x}</a>`).replace(/\{E\}/g, posta);
+  return `<h1>${e(d.titolo)}</h1>
+<p>${e(d.aggiornato)}</p>
+${d.titolare ? `<p class="t"><b>${e(d.titolare)}:</b> ${TITOLARE}. ${e(d.contatto)}: ${posta}</p>\n` : ''}${d.nota ? `<p class="n">${e(d.nota)}</p>\n` : ''}${d.sezioni.map(([h, ...pp]) => `<h2>${e(h)}</h2>\n${pp.map(x => `<p>${ricco(x)}</p>`).join('\n')}`).join('\n')}`;
 }
 
-function privacy(l) {
-  const t = TESTI[l], p = PRIVACY[l], su = l == 'it' ? '../' : '../../', qui = SITO + casa(l) + 'privacy/';
-  const scelta = LINGUE.map(x => `<li><a href="${su}${casa(x)}privacy/" lang="${TESTI[x].codice}" hreflang="${TESTI[x].codice}"${x == l ? ' aria-current="page"' : ''}>${TESTI[x].lingua}</a></li>`).join('');
+function documento(l, tipo) {
+  const t = TESTI[l], d = DOC[tipo].testi[l], su = l == 'it' ? '../' : '../../', qui = SITO + casa(l) + tipo + '/';
+  const altro = tipo == 'privacy' ? 'terms' : 'privacy';
+  const scelta = LINGUE.map(x => `<li><a href="${su}${casa(x)}${tipo}/" lang="${TESTI[x].codice}" hreflang="${TESTI[x].codice}"${x == l ? ' aria-current="page"' : ''}>${TESTI[x].lingua}</a></li>`).join('');
   // la pagina italiana porta anche l'inglese, come quella consegnata a Google Play
-  const corpo = l == 'it' ? `${corpoPrivacy('it')}\n<hr>\n<div lang="en">\n${corpoPrivacy('en')}\n</div>` : corpoPrivacy(l);
+  const testo = l == 'it' ? `${corpo('it', tipo, su)}\n<hr>\n<div lang="en">\n${corpo('en', tipo, su)}\n</div>` : corpo(l, tipo, su);
   return `<!DOCTYPE html>
 <html lang="${t.codice}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${e(t.nome)} · ${e(t.privacy)}</title>
+<title>${e(t.nome)} · ${e(DOC[tipo].voce(l))}</title>
 <link rel="canonical" href="${qui}">
-${alternative(x => casa(x) + 'privacy/')}
+${alternative(x => casa(x) + tipo + '/')}
 <link rel="icon" type="image/png" href="${su}img/icona-192.png">
 <style>${STILE_PRIVACY}</style></head><body><main>
 <nav aria-label="${e(t.lingue)}"><ul class="l">${scelta}</ul></nav>
-<p><a href="${su}${casa(l)}">← ${e(p.torna)}</a></p>
-${corpo}
+<p><a href="${su}${casa(l)}">← ${e(d.torna)}</a> · <a href="${su}${casa(l)}${altro}/">${e(DOC[altro].voce(l))}</a></p>
+${testo}
 </main></body></html>
 `;
 }
 
 for (const l of LINGUE) {
   scrivi(casa(l) + 'index.html', iniziale(l));
-  scrivi(casa(l) + 'privacy/index.html', privacy(l));
+  scrivi(casa(l) + 'privacy/index.html', documento(l, 'privacy'));
+  scrivi(casa(l) + 'terms/index.html', documento(l, 'terms'));
 }
-console.log('scritte', LINGUE.length * 2, 'pagine');
+console.log('scritte', LINGUE.length * 3, 'pagine');
